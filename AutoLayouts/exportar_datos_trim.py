@@ -39,8 +39,9 @@ def encontrar_celda(df):
 
 def trabajar_dfs_para_trim(df_combinado):
     df_combinado = lp.eliminar_coincidencias(df_combinado)
-    df_combinado = lp.eliminar_NaN(df_combinado)
-    df_combinado.columns.values[1] = 'TIPO DE ENVIO'
+    df_combinado = lp.eliminar_NaN(df_combinado) # Elimina NA de la columna de 1
+    # En los df la columna 1 es la 0
+    df_combinado.columns.values[1] = 'TIPO DE ENVIO' #aqui elegimos la 2da columna
     df_combinado.columns.values[3] = 'PESO'
     df_combinado.columns.values[5] = 'DIRECCION'
     df_combinado.columns.values[6] = 'DESTINATARIO'
@@ -70,7 +71,7 @@ def trabajar_dfs_para_trim(df_combinado):
     df_combinado.drop(columns=['fragmentos', 'fragmentos_sin_cp'], inplace=True)
     df_combinado = lp.duplicar_filas_varios(df_combinado)
 
-    print("Columnas finales:", df_combinado.columns)
+    print("trabajar_dfs_para_trim - Columnas finales :", df_combinado.columns)
     print('total limpieza:', df_combinado.shape)
     return df_combinado
 
@@ -84,7 +85,7 @@ def trabajar_archivos_para_trim(lista_archivos):
 
     for arch in lista_archivos:
         archivo_path = Path(arch)
-        nombre_archivo = archivo_path.stem
+        nombre_archivo = archivo_path.stem # Devuelve nombre de archivo sin extensión
         # Encontrar encabezado
         encabezado = lp.encontrar_encabezado(archivo_path)
         df = pd.read_excel(arch, header=encabezado)
@@ -108,7 +109,7 @@ def trabajar_archivos_para_trim(lista_archivos):
         df_para_trim = pd.concat([df_combinado_coyoacan,df_combinado_ajusco],ignore_index=True)
         return df_para_trim
     else:
-        df_para_trim
+        return df_para_trim
 
 def obtener_nombre_hoja(fecha):
     meses = {
@@ -126,7 +127,8 @@ def obtener_nombre_hoja(fecha):
 
 def importar_archivos_Trim(archivos):
     print(f'total archivos:  {len(archivos)}')
-    if len(archivos) > 0:
+    if archivos:
+                       #AQUI ME QUEDE
         df_trimestre = trabajar_archivos_para_trim(archivos)
         df_trimestre.drop(columns=["DIRECCION","SE REQUIERE ACUSE DE RECIBO","OBSERVACIONES","Archivo","CALLE","COLONIA"],
                           inplace=True,
@@ -225,7 +227,7 @@ def importar_archivos_Trim_xlwns(archivos):
     lista_hojas = [hoja.name.strip().upper() for hoja in wb.sheets]
     print(lista_hojas)
     if nombre_hoja not in lista_hojas:
-        print("No existe el nombre en la lista")
+        print(f"No existe el nombre {nombre_hoja} en la lista de hojas del archivo anual\nvolver a intentar o validar si la hoja existe")
         wb.close()
         app.quit()
         return False
@@ -242,7 +244,7 @@ def importar_archivos_Trim_xlwns(archivos):
 
     # Buscar última fila con datos en la columna A
     ultima_fila = hoja.range("AD" + str(hoja.cells.last_cell.row)).end("up").row
-    print("Última fila:", ultima_fila)
+    print("Última fila de la tabla:", ultima_fila)
 
     # Insertar datos sin bordes ni colores
     for i, fila in enumerate(df_trimestre.to_dict(orient="records"), start=ultima_fila + 1):

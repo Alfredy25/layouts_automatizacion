@@ -1,7 +1,7 @@
 import pandas as pd
 import glob
 from pathlib import Path
-from Automatizacion_Directorio import Limpieza_df_con_pandas as lp, remplazar_valores as rv
+from AutoLayouts import Limpieza_df_con_pandas as lp, remplazar_valores as rv
 
 ruta_coyoacan = "C:/Users/mensa/OneDrive/LayoutsNacional/2025/COYOACAN/NACIONAL*.xlsx"
 ruta_ajusco = "C:/Users/mensa/OneDrive/LayoutsNacional/2025/AJUSCO/LayOut_*.xlsx"

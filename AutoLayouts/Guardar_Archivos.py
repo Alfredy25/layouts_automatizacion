@@ -26,6 +26,7 @@ def guardar_arch_correo():
 
         # Recorremos todas las cuentas configuradas en Outlook
         for folder in outlook.Folders:
+            print(folder.Name)
             if folder.Name == 'layouts@feuh.com.mx':
                 print(f'Cuenta encontrada: {folder.Name}')
                 inbox = folder.Folders['Inbox']
@@ -37,10 +38,13 @@ def guardar_arch_correo():
 
         fecha_hoy = date.today()
         # Aplicamos formato personalizado: día/mes/año
-        fecha_formateada = fecha_hoy.strftime('%d/%m/%Y')
-        fecha_perso = date(2025,8,18).strftime('%d/%m/%Y') #Solo para pruebas
-        nombre_correo_coyoacan = f'Coyoacan - {fecha_formateada}' #nombre_correo_coyoacan = f'Coyoacan - {fecha_perso}' solo para pruebas
-        nombre_correo_ajusco = f'Ajusco - {fecha_formateada}'
+        fecha_formateada_hoy = fecha_hoy.strftime('%d/%m/%Y')
+        #fecha_perso = date(2026,1,7).strftime('%d/%m/%Y') #Solo para pruebas
+        # ACTIVAR PRODUCCION
+        nombre_correo_coyoacan = f'Coyoacan - {fecha_formateada_hoy}' #nombre_correo_coyoacan = f'Coyoacan - {fecha_perso}' solo para pruebas
+        nombre_correo_ajusco = f'Ajusco - {fecha_formateada_hoy}'
+        # nombre_correo_coyoacan = f'Coyoacan - {fecha_perso}'  # nombre_correo_coyoacan = f'Coyoacan - {fecha_perso}' solo para pruebas
+        # nombre_correo_ajusco = f'Ajusco - {fecha_perso}'
         print(nombre_correo_coyoacan)
         print(nombre_correo_ajusco)
         # print(nombre_correo)
@@ -51,14 +55,11 @@ def guardar_arch_correo():
 
         for message in messages:
             # print(f'Asunto: {message.Subject}')
-            print(f"nombre_correo_coyoacan.lower() {nombre_correo_coyoacan.lower()} in message.Subject.lower(): {message.Subject.lower()}")
             if nombre_correo_coyoacan.lower() in message.Subject.lower():
-                print(message.Subject.lower())
-
                 print(f'Encontrado correo con asunto: {message.Subject}')
                 for attachment in message.Attachments:
                     print(f'Descargando archivo adjunto: {attachment.FileName}')
-                    if 'Layout'.lower() in attachment.FileName.lower():
+                    if 'Layout'.lower() in attachment.FileName.lower(): # Si el nombre del asunto contiene la palabra Layout no es valido
                         print('Archivo no valido')
                         continue
                     elif 'Nacional'.lower() in attachment.FileName.lower():
@@ -106,7 +107,6 @@ def trabajar_archivos(lista_archivos):
         nombre_archivo = archivo_path.stem
         # Encontrar encabezado
         encabezado = lp.encontrar_encabezado(archivo_path)
-        print("leyendo archivo", arch)
         df = pd.read_excel(arch, header=encabezado)
         df["Archivo"] = nombre_archivo
         if "LayOut_Nacional" in nombre_archivo:
@@ -239,7 +239,7 @@ def trabajar_dfs(df_combinado):
     # Eliminar columnas creadas anteriormente para poder obtener la calle colonia ciudad y estado
     df_combinado.drop(columns=['fragmentos', 'fragmentos_sin_cp'], inplace=True)
     print("Se eliminan columnas de apoyo")
-    print("Columnas finales:", df_combinado.columns)
+    print("Columnas finales para directorio 2025:", df_combinado.columns)
     print('total limpieza:', df_combinado.shape)
     return df_combinado
 
@@ -311,7 +311,7 @@ def importar_archivos_directorio_xlwings(archivos):
             exito = False
             wb = None
             app = None
-
+            print("df_exportar a el directorio: \n",df_exportar)
             df_exportar.drop(
                 columns=['UA REMITENTE', 'TIPO CORRESPONDENCIA', 'CANTIDAD', 'PESO KG', 'SE REQUIERE ACUSE DE RECIBO',
                          'DIRECCION', 'NOMBRE', 'OBSERVACIONES', 'Archivo'],
@@ -344,7 +344,7 @@ def importar_archivos_directorio_xlwings(archivos):
                 'right')  # Expandir a la derecha hasta la última celda con datos
             header_values = header_range.value
             tabla_headers = [h for h in header_values if h]  # Filtrar valores no nulos
-
+            print("encabezados tabla directorio")
             # --- Validación previa ---
             cols_faltantes = [col for col in tabla_headers if col not in df_exportar.columns]
             cols_sobrantes = [col for col in df_exportar.columns if col not in tabla_headers]
@@ -399,7 +399,10 @@ carpeta_estado = "C:\\ArchivosTemporales"
 os.makedirs(carpeta_estado, exist_ok=True)
 
 # 🗓️ Fecha actual en formato dd-mm-aaaa
+
 hoy = datetime.datetime.now().strftime("%d-%m-%Y")
+#fecha_perso = date(2026, 1, 7).strftime('%d-%m-%Y')
+fecha_hoy = date.today().strftime('%d-%m-%Y')
 archivo_estado = os.path.join(carpeta_estado, f"estado_{hoy}.json")
 
 # 📦 Datos iniciales
@@ -433,45 +436,12 @@ def guardar_estado(estado):
     print("💾 Estado guardado.")
 
 
-def procesar_trimestre_condicional(archivos_nuevos, estado):
-    archivos_hoy = lp.encontrar_archivos_hoy(archivos_nuevos)
-
-    archivos_ajusco = [
-        a for a in archivos_hoy
-        if os.path.basename(a).upper().startswith("LAYOUT_NACIONAL_")
-        and str(a) not in estado["archivos_procesados_trimestre"]
-    ]
-    archivos_coyoacan = [
-        a for a in archivos_hoy
-        if "NACIONAL" in os.path.basename(a).upper()
-        and not os.path.basename(a).upper().startswith("LAYOUT_NACIONAL_")
-        and str(a) not in estado["archivos_procesados_trimestre"]
-    ]
-
-    # Procesar Ajusco primero
-    if archivos_ajusco:
-        print("📤 Procesando archivos de Ajusco en 1er trimestre...")
-        if edtrim.importar_archivos_Trim_xlwns(archivos_ajusco):
-            estado["archivos_procesados_trimestre"].extend([str(a) for a in archivos_ajusco])
-            guardar_estado(estado)
-
-    # Procesar Coyoacán solo si Ajusco ya fue procesado
-    ajusco_ya_procesado = any(
-        os.path.basename(a).upper().startswith("LAYOUT_NACIONAL_")
-        for a in estado["archivos_procesados_trimestre"]
-    )
-    if archivos_coyoacan and ajusco_ya_procesado:
-        print("📤 Procesando archivos de Coyoacán en 1er trimestre...")
-        if edtrim.importar_archivos_Trim_xlwns(archivos_coyoacan):
-            estado["archivos_procesados_trimestre"].extend([str(a) for a in archivos_coyoacan])
-            guardar_estado(estado)
-    elif archivos_coyoacan and not ajusco_ya_procesado:
-        print("⏳ Esperando archivo de Ajusco antes de procesar Coyoacán.")
-
-
 
 def validar_origen_archivos_hoy(archivos_hoy):
-    origenes = {"ajusco": False, "coyoacan": False}
+    origenes = {
+        "ajusco": False,
+        "coyoacan": False
+    }
     for archivo in archivos_hoy:
         nombre = os.path.basename(archivo).upper()
         if nombre.startswith("LAYOUT_NACIONAL_"):
@@ -488,6 +458,15 @@ def normaliza_ruta(p):
 
 
 def flujo_completo():
+    """
+        Ejecuta el flujo completo de descarga, validación y procesamiento de archivos.
+        Etapas:
+        1. Descarga incremental
+        2. Validación de archivos esperados (Ajusco y Coyoacán)
+        3. Procesamiento en trimestre
+        4. Cruce con directorio
+        """
+
     crear_archivo_hoy_json()
     estado = cargar_estado()
 
@@ -495,35 +474,72 @@ def flujo_completo():
     if estado["descarga_completa"] and \
        len(estado["archivos_procesados_trimestre"]) > 1 and \
        set(estado["archivos_descargados"]) == set(estado["archivos_cruzados_directorio"]):
-        print("✅ Flujo ya completado para el día de hoy.")
+        print(" Flujo ya completado para el día de hoy.")
         return
 
     # 1️⃣ DESCARGA INCREMENTAL
+    # Si hay archivos nuevos los guarda en archivos nuevos
     archivos_nuevos = guardar_arch_correo()
     if archivos_nuevos:
         nombres_existentes = {os.path.basename(a) for a in estado["archivos_descargados"]}
+        # Por cada archivo en los archivos nuevos
         for a in archivos_nuevos:
+            # Si el archivo guardado no se encuentra en los archivos_descargados entonces que se agregue a la lista de archivos_descargados
             if os.path.basename(a) not in nombres_existentes:
                 estado["archivos_descargados"].append(str(a))
         guardar_estado(estado)
     else:
         print("📭 No hay archivos nuevos en esta ejecución.")
 
-    # 2️⃣ VALIDAR DESCARGA COMPLETA
-    archivos_hoy_acumulados = lp.encontrar_archivos_hoy(estado["archivos_descargados"])
+    # VALIDAR DESCARGA COMPLETA
+    archivos_hoy_acumulados = lp.encontrar_archivos_hoy(estado["archivos_descargados"],fecha_hoy)
     origenes_hoy = validar_origen_archivos_hoy(archivos_hoy_acumulados)
     if origenes_hoy["ajusco"] and origenes_hoy["coyoacan"]:
         estado["descarga_completa"] = True
-        print("✅ Llegaron ambos archivos esperados.")
+        print(" Llegaron ambos archivos esperados.")
     else:
-        print(f"⚠️ Faltan archivos esperados. Ajusco: {origenes_hoy['ajusco']} | Coyoacán: {origenes_hoy['coyoacan']}")
+        print(f" Faltan archivos esperados. Ajusco: {origenes_hoy['ajusco']} | Coyoacán: {origenes_hoy['coyoacan']}")
     guardar_estado(estado)
 
     if archivos_nuevos:
-        procesar_trimestre_condicional(archivos_nuevos, estado)
+        # Encuentra los
+        archivos_hoy = lp.encontrar_archivos_hoy(archivos_nuevos,fecha_hoy)
+        print(f"archivos encontrados: {len(archivos_hoy)}\n{archivos_hoy}\n")
+
+        # Agrega a la lista solo los archivos que no están en la lista de los ya procesados o mandados al 1er Trimestres
+        archivos_ajusco = [
+            a for a in archivos_hoy
+            if os.path.basename(a).upper().startswith("LAYOUT_NACIONAL_")
+               and str(a) not in estado["archivos_procesados_trimestre"]  # Si ya se envio al archivo de Trimestre no se añade a la lista
+        ]
+        archivos_coyoacan = [
+            a for a in archivos_hoy
+            if "NACIONAL" in os.path.basename(a).upper()
+               and not os.path.basename(a).upper().startswith("LAYOUT_NACIONAL_")
+               and str(a) not in estado["archivos_procesados_trimestre"]
+        ]
+
+        # Procesar Ajusco primero
+        if archivos_ajusco:
+            print("📤 Procesando archivos de Ajusco en 1er trimestre...")
+            if edtrim.importar_archivos_Trim_xlwns(archivos_ajusco):
+                estado["archivos_procesados_trimestre"].extend([str(a) for a in archivos_ajusco])
+                guardar_estado(estado)
+
+        # Procesar Coyoacán solo si Ajusco ya fue procesado
+        ajusco_ya_procesado = any(
+            os.path.basename(a).upper().startswith("LAYOUT_NACIONAL_")
+            for a in estado["archivos_procesados_trimestre"]
+        )
+        if archivos_coyoacan and ajusco_ya_procesado:
+            print("📤 Procesando archivos de Coyoacán en 1er trimestre...")
+            if edtrim.importar_archivos_Trim_xlwns(archivos_coyoacan):
+                estado["archivos_procesados_trimestre"].extend([str(a) for a in archivos_coyoacan])
+                guardar_estado(estado)
+        elif archivos_coyoacan and not ajusco_ya_procesado:
+            print("⏳ Esperando archivo de Ajusco antes de procesar Coyoacán.")
 
     # CRUCE CON DIRECTORIO (siempre con nuevos no cruzados)
-    if archivos_nuevos:
         archivos_no_cruzados = [
             a for a in archivos_nuevos if str(a) not in estado["archivos_cruzados_directorio"]
         ]
@@ -533,7 +549,7 @@ def flujo_completo():
                 guardar_estado(estado)
         else:
             print("📂 No hay archivos nuevos para cruce de directorio.")
-    elif archivos_hoy_acumulados:
+    if archivos_hoy_acumulados:
         archivos_no_cruzados = [
             a for a in archivos_hoy_acumulados
             if a not in estado["archivos_cruzados_directorio"]
