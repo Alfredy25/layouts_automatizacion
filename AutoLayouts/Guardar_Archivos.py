@@ -48,8 +48,8 @@ def guardar_arch_correo():
         print(nombre_correo_coyoacan)
         print(nombre_correo_ajusco)
         # print(nombre_correo)
-        directorio_destino_coyoacan = Path(Path.home(),r"OneDrive - FGC\Archivos de Stefano Mendoza - AutoFilling\LayoutsNacional\2026\COYOACAN")
-        directorio_destino_ajusco = Path(Path.home(),r'OneDrive - FGC\Archivos de Stefano Mendoza - AutoFilling\LayoutsNacional\2026\AJUSCO')
+        directorio_destino_coyoacan = Path(Path.home(),"OneDrive - FGC\\Archivos de Stefano Mendoza - AutoFilling\\LayoutsNacional\\2026\\COYOACAN")
+        directorio_destino_ajusco = Path(Path.home(),'OneDrive - FGC\\Archivos de Stefano Mendoza - AutoFilling\\LayoutsNacional\\2026\\AJUSCO')
 
         archivos_guardados = []
 
@@ -120,13 +120,13 @@ def trabajar_archivos(lista_archivos):
         df_combinado_coyoacan = trabajar_dfs(df_combinado_coyoacan)
         print("antes del cruce: ", df_combinado_coyoacan.shape)
         print("Guardando registros en la ruta coyoacan")
-        ruta_coyoacan = Path(Path.home(),"OneDrive - FGC\Archivos de Stefano Mendoza - AutoFilling\LayoutsNacional\\2026\Coyoacan_layouts_concat\Consolidado_Coyoacan.xlsx")
+        ruta_coyoacan = Path(Path.home(),"OneDrive - FGC\\Archivos de Stefano Mendoza - AutoFilling\\LayoutsNacional\\2026\\Coyoacan_layouts_concat\\Consolidado_Coyoacan.xlsx")
         df_consolidado_coyoacan = pd.read_excel(ruta_coyoacan,sheet_name="consolidado_Coyoacan",header=0)
         df_combinado = pd.concat([df_consolidado_coyoacan,df_combinado_coyoacan],ignore_index=True)
         lp.exportar_datos_coyoacan(df_combinado)
         print("Se guardaron los registros")
         df_destino = pd.read_excel(
-            Path(Path.home(), "OneDrive - FGC\Archivos de Stefano Mendoza - AutoFilling\Directorio_Nacional_2025.xlsx"),
+            Path(Path.home(), "OneDrive - FGC\\Archivos de Stefano Mendoza - AutoFilling\\Directorio_Nacional_2025.xlsx"),
             sheet_name='Directorio',
             header=1,
             usecols=[0])
@@ -143,13 +143,13 @@ def trabajar_archivos(lista_archivos):
         df_combinado_ajusco = trabajar_dfs(df_combinado_ajusco)
         print("antes del cruce: ", df_combinado_ajusco.shape)
         print("Guardando registros en la ruta ajusco")
-        ruta_ajusco = Path(Path.home(), "OneDrive - FGC\Archivos de Stefano Mendoza - AutoFilling\LayoutsNacional\\2026\Ajusco_layouts_concat\Consolidado_Layouts_Ajusco.xlsx")
+        ruta_ajusco = Path(Path.home(), "OneDrive - FGC\\Archivos de Stefano Mendoza - AutoFilling\\LayoutsNacional\\2026\\Ajusco_layouts_concat\\Consolidado_Layouts_Ajusco.xlsx")
         df_consolidado_ajusco = pd.read_excel(ruta_ajusco,sheet_name='consolidado_Ajusco',header=0)
         df_combinado = pd.concat([df_consolidado_ajusco,df_combinado_ajusco], ignore_index=True)
         lp.exportar_datos_ajusco(df_combinado)
         print("Se guardaron los registros")
         df_destino = pd.read_excel(
-            Path(Path.home(),"OneDrive - FGC\Archivos de Stefano Mendoza - AutoFilling\Directorio_Nacional_2025.xlsx"),
+            Path(Path.home(),"OneDrive - FGC\\Archivos de Stefano Mendoza - AutoFilling\\Directorio_Nacional_2025.xlsx"),
             sheet_name='Directorio',
             header=1,
             usecols=[0])
@@ -205,6 +205,7 @@ def trabajar_dfs(df_combinado):
     df_combinado = rv.reemplazar_valores_nombre(df_combinado)
     print("Se reemplazan valores de los nombres")
     df_combinado = lp.eliminar_varios(df_combinado)
+    df_combinado = lp.eliminar_varios_nombre(df_combinado)
     print("Se eliminan las filas que contienen varios")
     df_combinado["NOMBRE"] = df_combinado["NOMBRE"].fillna("SIN-NOMBRE-SIN-CARGO-SIN-LUGAR")
     df_combinado["DIRECCION"] = df_combinado["DIRECCION"].fillna("SIN CALLE, SIN COLONIA, SIN CIUDAD, SIN ESTADO")
@@ -220,8 +221,8 @@ def trabajar_dfs(df_combinado):
         df_split[2] = df_split.iloc[:, 2:].apply(lambda row: ' - '.join(row.dropna()), axis=1)
         df_split = df_split.iloc[:, :3]
 
-    # Limpiar espacios en blanco
-    df_split = df_split.apply(lambda col: col.str.strip())
+    # Limpiar espacios en blanco y los null los cambia por ''
+    df_split = df_split.apply(lambda col: col.fillna('').str.strip())
 
     # Asignar columnas nuevas
     df_combinado[["NOMBRES", "CARGO", "DONDE"]] = df_split
@@ -501,54 +502,51 @@ def flujo_completo():
         print(f" Faltan archivos esperados. Ajusco: {origenes_hoy['ajusco']} | Coyoacán: {origenes_hoy['coyoacan']}")
     guardar_estado(estado)
 
-    if archivos_nuevos:
-        # Encuentra los
-        archivos_hoy = lp.encontrar_archivos_hoy(archivos_nuevos,fecha_hoy)
-        print(f"archivos encontrados: {len(archivos_hoy)}\n{archivos_hoy}\n")
+    print(f"archivos encontrados: {len(archivos_hoy_acumulados)}\n{archivos_hoy_acumulados}\n")
 
-        # Agrega a la lista solo los archivos que no están en la lista de los ya procesados o mandados al 1er Trimestres
-        archivos_ajusco = [
-            a for a in archivos_hoy
-            if os.path.basename(a).upper().startswith("LAYOUT_NACIONAL_")
-               and str(a) not in estado["archivos_procesados_trimestre"]  # Si ya se envio al archivo de Trimestre no se añade a la lista
-        ]
-        archivos_coyoacan = [
-            a for a in archivos_hoy
-            if "NACIONAL" in os.path.basename(a).upper()
-               and not os.path.basename(a).upper().startswith("LAYOUT_NACIONAL_")
-               and str(a) not in estado["archivos_procesados_trimestre"]
-        ]
+    # Agrega a la lista solo los archivos que no están en la lista de los ya procesados o mandados al 1er Trimestres
+    archivos_ajusco = [
+        a for a in archivos_nuevos
+        if os.path.basename(a).upper().startswith("LAYOUT_NACIONAL_")
+           and str(a) not in estado["archivos_procesados_trimestre"]  # Si ya se envio al archivo de Trimestre no se añade a la lista
+    ]
+    archivos_coyoacan = [
+        a for a in archivos_nuevos
+        if "NACIONAL" in os.path.basename(a).upper()
+           and not os.path.basename(a).upper().startswith("LAYOUT_NACIONAL_")
+           and str(a) not in estado["archivos_procesados_trimestre"]
+    ]
 
-        # Procesar Ajusco primero
-        if archivos_ajusco:
-            print("📤 Procesando archivos de Ajusco en 1er trimestre...")
-            if edtrim.importar_archivos_Trim_xlwns(archivos_ajusco):
-                estado["archivos_procesados_trimestre"].extend([str(a) for a in archivos_ajusco])
-                guardar_estado(estado)
+    # Procesar Ajusco primero
+    if archivos_ajusco:
+        print("📤 Procesando archivos de Ajusco en Concentrado Anual...")
+        if edtrim.importar_archivos_Trim_xlwns(archivos_ajusco):
+            estado["archivos_procesados_trimestre"].extend([str(a) for a in archivos_ajusco])
+            guardar_estado(estado)
 
-        # Procesar Coyoacán solo si Ajusco ya fue procesado
-        ajusco_ya_procesado = any(
-            os.path.basename(a).upper().startswith("LAYOUT_NACIONAL_")
-            for a in estado["archivos_procesados_trimestre"]
-        )
-        if archivos_coyoacan and ajusco_ya_procesado:
-            print("📤 Procesando archivos de Coyoacán en 1er trimestre...")
-            if edtrim.importar_archivos_Trim_xlwns(archivos_coyoacan):
-                estado["archivos_procesados_trimestre"].extend([str(a) for a in archivos_coyoacan])
-                guardar_estado(estado)
-        elif archivos_coyoacan and not ajusco_ya_procesado:
-            print("⏳ Esperando archivo de Ajusco antes de procesar Coyoacán.")
+    # Procesar Coyoacán solo si Ajusco ya fue procesado
+    ajusco_ya_procesado = any(
+        os.path.basename(a).upper().startswith("LAYOUT_NACIONAL_")
+        for a in estado["archivos_procesados_trimestre"]
+    )
+    if archivos_coyoacan and ajusco_ya_procesado:
+        print("📤 Procesando archivos de Coyoacán en 1er trimestre...")
+        if edtrim.importar_archivos_Trim_xlwns(archivos_coyoacan):
+            estado["archivos_procesados_trimestre"].extend([str(a) for a in archivos_coyoacan])
+            guardar_estado(estado)
+    elif archivos_coyoacan and not ajusco_ya_procesado:
+        print("⏳ Esperando archivo de Ajusco antes de procesar Coyoacán.")
 
     # CRUCE CON DIRECTORIO (siempre con nuevos no cruzados)
-        archivos_no_cruzados = [
-            a for a in archivos_nuevos if str(a) not in estado["archivos_cruzados_directorio"]
-        ]
-        if archivos_no_cruzados:
-            if importar_archivos_directorio_xlwings(archivos_no_cruzados):
-                estado["archivos_cruzados_directorio"].extend([str(a) for a in archivos_no_cruzados])
-                guardar_estado(estado)
-        else:
-            print("📂 No hay archivos nuevos para cruce de directorio.")
+    archivos_no_cruzados = [
+        a for a in archivos_nuevos if str(a) not in estado["archivos_cruzados_directorio"]
+    ]
+    if archivos_no_cruzados:
+        if importar_archivos_directorio_xlwings(archivos_no_cruzados):
+            estado["archivos_cruzados_directorio"].extend([str(a) for a in archivos_no_cruzados])
+            guardar_estado(estado)
+    else:
+        print("📂 No hay archivos nuevos para cruce de directorio.")
     if archivos_hoy_acumulados:
         archivos_no_cruzados = [
             a for a in archivos_hoy_acumulados

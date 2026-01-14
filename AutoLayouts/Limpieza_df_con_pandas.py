@@ -33,6 +33,9 @@ def eliminar_varios(data_frame):
     df = data_frame[~data_frame["DIRECCION"].str.contains('varios|diversos', case=False,na = False)]
     return df
 
+def eliminar_varios_nombre(data_frame):
+    df = data_frame[~data_frame["NOMBRE"].str.contains('varios|diversos', case=False,na = False)]
+    return df
 
 def solo_varios(data_frame):
     df = data_frame[data_frame["DIRECCION"].str.contains('varios|diversos', case=False,na = False)]
@@ -87,7 +90,7 @@ def duplicar_filas_varios(df):
     df = df.copy()
     # Crear una nueva columna que indica cuántas veces repetir cada fila
     df['repetir'] = df.apply(
-        lambda row: row['CANTIDAD'] if 'VARIOS' in str(row['DIRECCION']).upper() or 'DIVERSOS' in str(row['DIRECCION']).upper() else 1,
+        lambda row: row['CANTIDAD'] if 'VARIOS' in str(row['DIRECCION']).upper() or 'DIVERSOS' in str(row['DIRECCION']).upper() or 'VARIOS' in str(row['DESTINATARIO']).upper() else 1,
         axis=1
     )
     # Repetir las filas

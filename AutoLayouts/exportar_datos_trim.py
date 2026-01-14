@@ -9,10 +9,18 @@ from openpyxl.styles import PatternFill
 import xlwings as xw
 
 def quitar_cp(partes, cp):
-    return [p for p in partes if cp not in p]
+    return [parte for parte in partes if cp not in parte]
 
 
 def extraer_datos(partes):
+
+    partes = partes
+    # Validar que partes sea lista
+    if not isinstance(partes, list):
+        partes = []
+
+    partes = [str(p).strip() for p in partes if p not in (None, '')]
+
     estado = partes[-1] if len(partes) >= 1 else ''
     ciudad = partes[-2] if len(partes) >= 2 else ''
     colonia = partes[-3] if len(partes) >= 3 else ''
@@ -46,7 +54,7 @@ def trabajar_dfs_para_trim(df_combinado):
     df_combinado.columns.values[5] = 'DIRECCION'
     df_combinado.columns.values[6] = 'DESTINATARIO'
     df_combinado.columns.values[7] = 'NO. VOLANTE'
-    df_combinado['C.P.'] = df_combinado.iloc[:, 5].astype(str).str.extract(r'(\b\d{5}\b)')
+    df_combinado['C.P.'] = df_combinado.iloc[:,5].astype(str).str.extract(r'(\b\d{5}\b)')
     df_combinado['TIPO DE ENVIO'] = df_combinado['TIPO DE ENVIO'].str.strip().str.upper()
     df_combinado['DESTINATARIO'] = df_combinado['DESTINATARIO'].str.strip().str.upper()
     df_combinado['DIRECCION'] = df_combinado['DIRECCION'].str.strip().str.upper()
@@ -55,7 +63,7 @@ def trabajar_dfs_para_trim(df_combinado):
     df_combinado = rv.reemplazar_valores_nombre_trim(df_combinado)
     df_combinado = rv.reemplazos_tipo_envio_trim(df_combinado)
     df_combinado["DESTINATARIO"] = df_combinado["DESTINATARIO"].fillna("SIN-NOMBRE-SIN-CARGO-SIN-LUGAR")
-    df_combinado["DIRECCION"] = df_combinado["DIRECCION"].fillna("SIN CALLE, SIN COLONIA, SIN CIUDAD, SIN ESTADO")
+    df_combinado["DIRECCION"] = df_combinado["DIRECCION"].fillna("SIN CALLE,SIN COLONIA,SIN CIUDAD,SIN ESTADO")
     df_combinado["C.P."] = df_combinado["C.P."].fillna("00000").astype(str)
     # Procesar columna DIRECCION
     df_combinado['fragmentos'] = df_combinado['DIRECCION'].str.split(',').apply(lambda x: [i.strip() for i in x])
@@ -194,11 +202,6 @@ def importar_archivos_Trim(archivos):
 
 
 def importar_archivos_Trim_xlwns(archivos):
-    print(f'Total archivos: {len(archivos)}')
-    if len(archivos) == 0:
-        print(f"No hay archivos del día de hoy {date.today().strftime('%d/%m/%Y')}")
-        return False
-
     df_trimestre = trabajar_archivos_para_trim(archivos)
 
     # Eliminar columnas innecesarias
@@ -209,8 +212,8 @@ def importar_archivos_Trim_xlwns(archivos):
     )
 
     # Mostrar columnas
-    # for indice, colum in enumerate(df_trimestre.columns):
-    #     print(f"Columna: {indice}, {colum}")
+    for indice, colum in enumerate(df_trimestre.columns):
+        print(f"Columna: {indice}, {colum}")
 
     # Obtener nombre de hoja según la fecha
     fecha = date.today()
@@ -223,6 +226,8 @@ def importar_archivos_Trim_xlwns(archivos):
     # Abrir Excel en segundo plano
     app = xw.App(visible=True)
     wb = app.books.open(str(archivo_df_destino))
+    app.api.EnableEvents = False
+
     # Normalizar nombres de hoja
     lista_hojas = [hoja.name.strip().upper() for hoja in wb.sheets]
     print(lista_hojas)
@@ -252,15 +257,31 @@ def importar_archivos_Trim_xlwns(archivos):
             try:
                 if nombre_colum != "C.P.":  # Se omite esta columna
                     idx_col = encabezados.index(nombre_colum) + 1
+
+                    # Validar valor antes de asignar
+                    if valor is None or (isinstance(valor, float) and pd.isna(valor)) or (
+                            isinstance(valor, str) and valor.strip() == ""):
+                        continue
+
                     hoja.cells(i, idx_col).value = valor
             except ValueError:
                 print(f'Columna "{nombre_colum}" no existe en Excel. Se omitió.')
 
+    app.api.EnableEvents = True
     wb.save()
     wb.close()
     app.quit()
     print(f" Se guardaron los datos en el archivo destino {archivo_df_destino}")
     return True
+
+
+
+# ruta = Path(Path.home(),"OneDrive - FGC\\Archivos de Stefano Mendoza - AutoFilling\\LayoutsNacional\\2026\\AJUSCO\\LayOut_Nacional_12012026.xlsx")
+# archivos = [ruta]
+# if importar_archivos_Trim_xlwns(archivos):
+#     print("importación exitosa")
+
+
 
 
 
