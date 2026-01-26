@@ -399,14 +399,14 @@ def importar_archivos_directorio_xlwings(archivos):
 carpeta_estado = "C:\\ArchivosTemporales"
 os.makedirs(carpeta_estado, exist_ok=True)
 
-# 🗓️ Fecha actual en formato dd-mm-aaaa
+# Fecha actual en formato dd-mm-aaaa
 
 hoy = datetime.datetime.now().strftime("%d-%m-%Y")
 #fecha_perso = date(2026, 1, 7).strftime('%d-%m-%Y')
 fecha_hoy = date.today().strftime('%d-%m-%Y')
 archivo_estado = os.path.join(carpeta_estado, f"estado_{hoy}.json")
 
-# 📦 Datos iniciales
+# Datos iniciales
 estado_inicial = {
     "fecha": hoy,
     "descarga_completa": False,
@@ -415,26 +415,26 @@ estado_inicial = {
     "archivos_cruzados_directorio": [],      # ya cruzados con el directorio, cualquier fecha
 }
 
-# 🧾 Crear archivo solo si no existe
+# Crear archivo solo si no existe
 def crear_archivo_hoy_json():
     if not os.path.exists(archivo_estado):
         with open(archivo_estado, "w") as f:
             json.dump(estado_inicial, f, indent=4)
-        print(f"🆕 Archivo creado: {archivo_estado}")
+        print(f"Archivo creado: {archivo_estado}")
         return archivo_estado
     else:
-        print(f"📂 Archivo ya existe: {archivo_estado}")
+        print(f"Archivo ya existe: {archivo_estado}")
 
-# 🔄 Cargar estado
+# Cargar estado
 def cargar_estado():
     with open(archivo_estado, "r") as f:
         return json.load(f)
 
-# 💾 Guardar estado
+# Guardar estado
 def guardar_estado(estado):
     with open(archivo_estado, "w") as f:
         json.dump(estado, f, indent=4)
-    print("💾 Estado guardado.")
+    print("Estado guardado.")
 
 
 
@@ -471,14 +471,14 @@ def flujo_completo():
     crear_archivo_hoy_json()
     estado = cargar_estado()
 
-    # 🔹 Si todas las etapas están completas, no ejecutar
+    # Si todas las etapas están completas, no ejecutar
     if estado["descarga_completa"] and \
        len(estado["archivos_procesados_trimestre"]) > 1 and \
        set(estado["archivos_descargados"]) == set(estado["archivos_cruzados_directorio"]):
         print(" Flujo ya completado para el día de hoy.")
         return
 
-    # 1️⃣ DESCARGA INCREMENTAL
+    # DESCARGA INCREMENTAL
     # Si hay archivos nuevos los guarda en archivos nuevos
     archivos_nuevos = guardar_arch_correo()
     if archivos_nuevos:
@@ -490,7 +490,7 @@ def flujo_completo():
                 estado["archivos_descargados"].append(str(a))
         guardar_estado(estado)
     else:
-        print("📭 No hay archivos nuevos en esta ejecución.")
+        print("No hay archivos nuevos en esta ejecución.")
 
     # VALIDAR DESCARGA COMPLETA
     archivos_hoy_acumulados = lp.encontrar_archivos_hoy(estado["archivos_descargados"],fecha_hoy)
@@ -519,7 +519,7 @@ def flujo_completo():
 
     # Procesar Ajusco primero
     if archivos_ajusco:
-        print("📤 Procesando archivos de Ajusco en Concentrado Anual...")
+        print("Procesando archivos de Ajusco en Concentrado Anual...")
         if edtrim.importar_archivos_Trim_xlwns(archivos_ajusco):
             estado["archivos_procesados_trimestre"].extend([str(a) for a in archivos_ajusco])
             guardar_estado(estado)
@@ -530,12 +530,12 @@ def flujo_completo():
         for a in estado["archivos_procesados_trimestre"]
     )
     if archivos_coyoacan and ajusco_ya_procesado:
-        print("📤 Procesando archivos de Coyoacán en 1er trimestre...")
+        print("Procesando archivos de Coyoacán en 1er trimestre...")
         if edtrim.importar_archivos_Trim_xlwns(archivos_coyoacan):
             estado["archivos_procesados_trimestre"].extend([str(a) for a in archivos_coyoacan])
             guardar_estado(estado)
     elif archivos_coyoacan and not ajusco_ya_procesado:
-        print("⏳ Esperando archivo de Ajusco antes de procesar Coyoacán.")
+        print("Esperando archivo de Ajusco antes de procesar Coyoacán.")
 
     # CRUCE CON DIRECTORIO (siempre con nuevos no cruzados)
     archivos_no_cruzados = [
@@ -546,7 +546,7 @@ def flujo_completo():
             estado["archivos_cruzados_directorio"].extend([str(a) for a in archivos_no_cruzados])
             guardar_estado(estado)
     else:
-        print("📂 No hay archivos nuevos para cruce de directorio.")
+        print("No hay archivos nuevos para cruce de directorio.")
     if archivos_hoy_acumulados:
         archivos_no_cruzados = [
             a for a in archivos_hoy_acumulados
@@ -559,7 +559,7 @@ def flujo_completo():
         else:
             print("Todo ok los archivos cruzados y descargados coinciden")
 
-    print("🎉 Iteración de flujo finalizada.")
+    print("Iteración de flujo finalizada.")
 
 
 if __name__ == "__main__":
