@@ -245,53 +245,6 @@ def trabajar_dfs(df_combinado):
     return df_combinado
 
 
-# def importar_archivos_directorio(archivos):
-#     print(f'total archivos:  {len(archivos)}')
-#     df_exportar = trabajar_archivos(archivos)
-#     if not df_exportar.empty:
-#         df_exportar.drop(
-#             columns=['UA REMITENTE', 'TIPO CORRESPONDENCIA', 'CANTIDAD', 'PESO KG', 'SE REQUIERE ACUSE DE RECIBO',
-#                      'DIRECCION', 'NOMBRE', 'OBSERVACIONES', 'Archivo'],
-#             inplace=True,
-#             errors="ignore")
-#         df_exportar["NUEVO"] = "SI"
-#         filas, colum = df_exportar.shape
-#         print(f"Total de registros a exportar: {filas}")
-#         archivo_df_destino = Path(Path.home(),'OneDrive/2022/Directorio_Nacional_2025.xlsx')
-#         wb = load_workbook(archivo_df_destino, data_only=False,keep_vba=True)
-#         ws = wb['Directorio']
-#         tabla: Table = ws.tables['Directorio']
-#         orig_ref = tabla.ref  # "A1:D100"
-#         min_col, min_row, max_col, max_row = range_boundaries(orig_ref)
-#
-#         #Modifica la referencia de la tabla
-#         nueva = len(df_exportar)
-#         nuevo_max_row = max_row + nueva
-#
-#         col_letra = ws.cell(row=1, column=max_col).column_letter
-#         tabla.ref = f"{ws.cell(row=min_row, column=min_col).coordinate}:{col_letra}{nuevo_max_row}"
-#
-#         encabezados = [cell.value for cell in ws[2]] #lee la fila 2
-#
-#         # Insertamos fila por fila
-#         for indice_fila, fila in enumerate(df_exportar.to_dict(orient="records"), start=max_row + 1):
-#             # print(f'{indice},{fila}')
-#             for nombre_columna, valor in fila.items():
-#                 try:
-#                     # Buscar el índice de columna según el nombre
-#                     indice_col = encabezados.index(nombre_columna) + 1  # Excel empieza en 1
-#                     ws.cell(row=indice_fila, column=indice_col, value=valor)
-#                     #celda.border = borde
-#                 except ValueError:
-#                     # Si el nombre de la columna no existe en Excel, lo ignoramos
-#                     print(f'Columna "{nombre_columna}" no existe en Excel. Se omitió.')
-#
-#         wb.save(archivo_df_destino)
-#         print("Se importaron los datos al directorio")
-#         return True
-#     else:
-#         print("Todos los datos coinciden no se agregan al archivo Directorio")
-
 
 def importar_archivos_directorio_xlwings(archivos):
     """
@@ -371,7 +324,7 @@ def importar_archivos_directorio_xlwings(archivos):
                     hoja.range((start_cell.row, idx)).options(transpose=True).value = df_exportar[header].tolist()
             exito = True
         except Exception as e:
-                print("⚠️ Ocurrió un error:")
+                print("Ocurrió un error:")
                 traceback.print_exc()
                 exito = False
 
@@ -391,7 +344,7 @@ def importar_archivos_directorio_xlwings(archivos):
 
             if app is not None:
                 app.quit()
-                print("✅ Limpieza realizada, proceso finalizado.")
+                print("Limpieza realizada, proceso finalizado.")
 
     return exito
 
