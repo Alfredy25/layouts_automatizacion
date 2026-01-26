@@ -1,6 +1,18 @@
+"TO_DEFAULT": ["soporte@feuh.odoo.com"],
+# Python
+__pycache__/
+*.pyc
 .idea/
-*.iml
-.venv
-AutoLayouts/build
-AutoLayouts/dist
+# Virtualenv
+.venv/
+venv/
+
+# PyInstaller
+AutoLayouts/build/
+AutoLayouts/dist/
+dist/
+*.spec
+
+# Otros
+*.log
 
