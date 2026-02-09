@@ -22,18 +22,18 @@ import traceback
 
 # Fecha actual en formato dd-mm-aaaa para JSON
 hoy = datetime.datetime.now().strftime("%d-%m-%Y")
-hoy_perso = date(2026,2,5).strftime("%d-%m-%Y")
+# hoy_perso = date(2026,2,5).strftime("%d-%m-%Y")
 
 # Fecha para busqueda de archivos
 fecha_hoy = date.today().strftime('%d-%m-%Y')
-Fecha_hoy_debug = date(2026,2,5).strftime('%d-%m-%Y')
+# fecha_hoy_debug = date(2026,2,5).strftime('%d-%m-%Y')
 
 
 # Fecha para correo
 # Aplicamos formato personalizado: día/mes/año
 fecha_hoy_correo = date.today()
 fecha_formateada_hoy_correo = fecha_hoy_correo.strftime('%d/%m/%Y') # Coreo Produccion
-fecha_perso_correo = date(2026,2,5).strftime('%d/%m/%Y') #Solo para pruebas de correo
+# fecha_perso_correo = date(2026,2,5).strftime('%d/%m/%Y') #Solo para pruebas de correo
 
 
 def guardar_arch_correo(fecha_formateada: str):
@@ -365,11 +365,11 @@ def importar_archivos_directorio_xlwings(archivos):
 
 carpeta_estado = "C:\\ArchivosTemporales"
 os.makedirs(carpeta_estado, exist_ok=True)
-archivo_estado = os.path.join(carpeta_estado, f"estado_{hoy_perso}.json")
+archivo_estado = os.path.join(carpeta_estado, f"estado_{hoy}.json")
 
 # Datos iniciales
 estado_inicial = {
-    "fecha": hoy_perso,
+    "fecha": hoy,
     "descarga_completa": False,
     "archivos_descargados": [],              # todos los archivos descargados acumulados (Path string)
     "archivos_procesados_trimestre": [],     # solo de hoy, ya pasados al 1er trimestre
@@ -441,7 +441,7 @@ def flujo_completo():
 
     # DESCARGA INCREMENTAL
     # Si hay archivos nuevos los guarda en archivos nuevos
-    archivos_nuevos = guardar_arch_correo(fecha_perso_correo)
+    archivos_nuevos = guardar_arch_correo(fecha_formateada_hoy_correo)
     if archivos_nuevos:
         nombres_existentes = {os.path.basename(a) for a in estado["archivos_descargados"]}
         # Por cada archivo en los archivos nuevos
@@ -454,7 +454,7 @@ def flujo_completo():
         print("No hay archivos nuevos en esta ejecución.")
 
     # VALIDAR DESCARGA COMPLETA
-    archivos_hoy_acumulados = lp.encontrar_archivos_hoy(estado["archivos_descargados"],Fecha_hoy_debug)
+    archivos_hoy_acumulados = lp.encontrar_archivos_hoy(estado["archivos_descargados"],fecha_hoy)
     origenes_hoy = validar_origen_archivos_hoy(archivos_hoy_acumulados)
     if origenes_hoy["ajusco"] and origenes_hoy["coyoacan"]:
         estado["descarga_completa"] = True
