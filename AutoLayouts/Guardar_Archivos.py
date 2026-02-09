@@ -459,12 +459,12 @@ def flujo_completo():
 
     # Agrega a la lista solo los archivos que no están en la lista de los ya procesados o mandados al 1er Trimestres
     archivos_ajusco = [
-        a for a in archivos_nuevos
+        a for a in archivos_hoy_acumulados
         if os.path.basename(a).upper().startswith("LAYOUT_NACIONAL_")
            and str(a) not in estado["archivos_procesados_trimestre"]  # Si ya se envio al archivo de Trimestre no se añade a la lista
     ]
     archivos_coyoacan = [
-        a for a in archivos_nuevos
+        a for a in archivos_hoy_acumulados
         if "NACIONAL" in os.path.basename(a).upper()
            and not os.path.basename(a).upper().startswith("LAYOUT_NACIONAL_")
            and str(a) not in estado["archivos_procesados_trimestre"]

@@ -247,7 +247,7 @@ def importar_archivos_Trim_xlwns(archivos):
     encabezados = [h for h in header_range.value if h]
     print(f"Encabezados encontrados: {encabezados}")
 
-    # Buscar última fila con datos en la columna A
+    # Buscar última fila con datos en la columna AD
     ultima_fila = hoja.range("AD" + str(hoja.cells.last_cell.row)).end("up").row
     print("Última fila de la tabla:", ultima_fila)
 
