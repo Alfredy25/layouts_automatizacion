@@ -102,11 +102,11 @@ def duplicar_filas_varios(df):
     return df_exp
 
 
-def encontrar_archivos_hoy(lista_files,fecha):
+def encontrar_archivos_hoy(lista_files,fecha_hoy):
     #lista_files = glob.glob("C:/Users/mensa/OneDrive/LayoutsNacional/2025/Ejercicio_concatenacion/*.xlsx")
     fechas = []
     archivos_hoy = []
-    fecha_hoy = fecha
+    fecha_hoy = fecha_hoy
 
     for file in lista_files:
         file_path = Path(file)

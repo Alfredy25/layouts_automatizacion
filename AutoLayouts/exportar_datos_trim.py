@@ -221,8 +221,8 @@ def importar_archivos_Trim_xlwns(archivos):
     print(f"Nombre hoja en la que se exportan los datos: {nombre_hoja}")
 
     # Ruta del archivo destino
-    archivo_df_destino = Path(Path.home(), r"OneDrive - FGC\Archivos de Stefano Mendoza - Concentrado\CONCENTRADO ANUAL MENSAJERIA ASF 2026.xlsm")
-    #archivo_df_destino = Path(Path.home(), "C:/Users/mensa/OneDrive/AHH_SIS_DOCUMENT´S/PAD/Carpeta prueba Macros/1ER TRIMESTRE MENSAJERÍA NACIONAL copy v2.xlsm")
+    #archivo_df_destino = Path(Path.home(), r"OneDrive - FGC\Archivos de Stefano Mendoza - Concentrado\CONCENTRADO ANUAL MENSAJERIA ASF 2026.xlsm")
+    archivo_df_destino = Path("C:\\Users\\Alfredo\\OneDrive - FGC\\Documentos\\AHH_SIS_DOCUMENT´S\\PAD\\Carpeta prueba Macros", "CONCENTRADO ANUAL MENSAJERIA ASF 2026_copy2.xlsm")
     # Abrir Excel en segundo plano
     app = xw.App(visible=True)
     wb = app.books.open(str(archivo_df_destino))
