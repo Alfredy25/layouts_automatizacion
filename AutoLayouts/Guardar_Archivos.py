@@ -19,7 +19,24 @@ from openpyxl.utils import range_boundaries
 import xlwings as xw
 import traceback
 
-def guardar_arch_correo():
+
+# Fecha actual en formato dd-mm-aaaa para JSON
+hoy = datetime.datetime.now().strftime("%d-%m-%Y")
+# hoy_perso = date(2026,2,5).strftime("%d-%m-%Y")
+
+# Fecha para busqueda de archivos
+fecha_hoy = date.today().strftime('%d-%m-%Y')
+# fecha_hoy_debug = date(2026,2,5).strftime('%d-%m-%Y')
+
+
+# Fecha para correo
+# Aplicamos formato personalizado: día/mes/año
+fecha_hoy_correo = date.today()
+fecha_formateada_hoy_correo = fecha_hoy_correo.strftime('%d/%m/%Y') # Coreo Produccion
+# fecha_perso_correo = date(2026,2,5).strftime('%d/%m/%Y') #Solo para pruebas de correo
+
+
+def guardar_arch_correo(fecha_formateada: str):
     outlook = None
     try:
         outlook = win32.Dispatch('Outlook.Application').GetNamespace('MAPI')
@@ -36,18 +53,12 @@ def guardar_arch_correo():
         messages.Sort("[ReceivedTime]",True) # Ordena del más reciente al más antiguo
         print(f'Total mensajes en inbox: {messages.Count}')
 
-        fecha_hoy = date.today()
-        # Aplicamos formato personalizado: día/mes/año
-        fecha_formateada_hoy = fecha_hoy.strftime('%d/%m/%Y')
-        #fecha_perso = date(2026,1,7).strftime('%d/%m/%Y') #Solo para pruebas
         # ACTIVAR PRODUCCION
-        nombre_correo_coyoacan = f'Coyoacan - {fecha_formateada_hoy}' #nombre_correo_coyoacan = f'Coyoacan - {fecha_perso}' solo para pruebas
-        nombre_correo_ajusco = f'Ajusco - {fecha_formateada_hoy}'
-        # nombre_correo_coyoacan = f'Coyoacan - {fecha_perso}'  # nombre_correo_coyoacan = f'Coyoacan - {fecha_perso}' solo para pruebas
-        # nombre_correo_ajusco = f'Ajusco - {fecha_perso}'
+        nombre_correo_coyoacan = f'Coyoacan - {fecha_formateada}'
+        nombre_correo_ajusco = f'Ajusco - {fecha_formateada}'
         print(nombre_correo_coyoacan)
         print(nombre_correo_ajusco)
-        # print(nombre_correo)
+
         directorio_destino_coyoacan = Path(Path.home(),"OneDrive - FGC\\Archivos de Stefano Mendoza - AutoFilling\\LayoutsNacional\\2026\\COYOACAN")
         directorio_destino_ajusco = Path(Path.home(),'OneDrive - FGC\\Archivos de Stefano Mendoza - AutoFilling\\LayoutsNacional\\2026\\AJUSCO')
 
@@ -172,21 +183,6 @@ def trabajar_archivos(lista_archivos):
 
 
 
-def quitar_cp(partes, cp):
-    cp = str(cp).strip()
-    return [p for p in partes if cp not in p]
-
-
-
-def extraer_datos(partes):
-    estado = partes[-1] if len(partes) >= 1 else ''
-    ciudad = partes[-2] if len(partes) >= 2 else ''
-    colonia = partes[-3] if len(partes) >= 3 else ''
-    calle = ', '.join(partes[:-3]) if len(partes) > 3 else ', '.join(partes)
-    return pd.Series([calle, colonia, ciudad, estado])
-
-
-
 def trabajar_dfs(df_combinado):
     df_combinado = lp.eliminar_coincidencias(df_combinado)
     df_combinado = lp.eliminar_NaN(df_combinado)
@@ -246,6 +242,24 @@ def trabajar_dfs(df_combinado):
 
 
 
+def quitar_cp(partes, cp):
+    cp = str(cp).strip()
+    return [p for p in partes if cp not in p]
+
+
+
+def extraer_datos(partes):
+    estado = partes[-1] if len(partes) >= 1 else ''
+    ciudad = partes[-2] if len(partes) >= 2 else ''
+    colonia = partes[-3] if len(partes) >= 3 else ''
+    calle = ', '.join(partes[:-3]) if len(partes) > 3 else ', '.join(partes)
+    return pd.Series([calle, colonia, ciudad, estado])
+
+
+
+
+
+
 def importar_archivos_directorio_xlwings(archivos):
     """
     Inserta datos desde un DataFrame en una tabla estructurada de Excel usando xlwings.
@@ -274,7 +288,7 @@ def importar_archivos_directorio_xlwings(archivos):
             df_exportar["NUEVO"] = "SI"
 
             # --- Abrir Excel en segundo plano ---
-            app = xw.App(visible=False)
+            app = xw.App(visible=True)
 
             # Cerrar Book1 vacío si lo hay
             if len(app.books) > 0 and app.books[0].name.lower() == "libro1":
@@ -351,12 +365,6 @@ def importar_archivos_directorio_xlwings(archivos):
 
 carpeta_estado = "C:\\ArchivosTemporales"
 os.makedirs(carpeta_estado, exist_ok=True)
-
-# Fecha actual en formato dd-mm-aaaa
-
-hoy = datetime.datetime.now().strftime("%d-%m-%Y")
-#fecha_perso = date(2026, 1, 7).strftime('%d-%m-%Y')
-fecha_hoy = date.today().strftime('%d-%m-%Y')
 archivo_estado = os.path.join(carpeta_estado, f"estado_{hoy}.json")
 
 # Datos iniciales
@@ -433,7 +441,7 @@ def flujo_completo():
 
     # DESCARGA INCREMENTAL
     # Si hay archivos nuevos los guarda en archivos nuevos
-    archivos_nuevos = guardar_arch_correo()
+    archivos_nuevos = guardar_arch_correo(fecha_formateada_hoy_correo)
     if archivos_nuevos:
         nombres_existentes = {os.path.basename(a) for a in estado["archivos_descargados"]}
         # Por cada archivo en los archivos nuevos
