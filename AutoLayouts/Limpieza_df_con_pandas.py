@@ -2,7 +2,7 @@ import pandas as pd
 import re
 import glob
 import openpyxl
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
 def encontrar_encabezado(ruta_archivo):
@@ -102,33 +102,72 @@ def duplicar_filas_varios(df):
     return df_exp
 
 
-def encontrar_archivos_hoy(lista_files,fecha_hoy):
-    #lista_files = glob.glob("C:/Users/mensa/OneDrive/LayoutsNacional/2025/Ejercicio_concatenacion/*.xlsx")
-    fechas = []
+def normalizar_fecha(valor):
+    """
+    Devuelve dd-mm-yyyy para comparar con fecha_hoy.
+
+    None solo si el valor es vacío (None o string en blanco). En texto se extrae
+    la primera subcadena dd/mm/yyyy o dd-mm-yyyy, por ejemplo:
+    FECHA 24/09/2026, FECHA 24-09-2026, fecha 24/09/2026, 24/09/2026, 24-09-2026.
+    """
+    if valor is None:
+        return None
+
+    if isinstance(valor, datetime):
+        return valor.strftime("%d-%m-%Y")
+
+    if isinstance(valor, date):
+        return valor.strftime("%d-%m-%Y")
+
+    if isinstance(valor, str):
+        texto = valor.strip()
+        if not texto:
+            return None
+        match = re.search(r'\d{1,2}[-/]\d{1,2}[-/]\d{4}', texto, flags=re.IGNORECASE)
+        if match:
+            fragmento = match.group(0).replace("/", "-")
+            d, m, y = fragmento.split("-")
+            return f"{int(d):02d}-{int(m):02d}-{y}"
+
+    return None
+
+
+def _buscar_fecha_en_cuadrante(hoja, fila_inicio=2, fila_fin=6, col_inicio=8, col_fin=10):
+    """
+    Primera fecha válida en filas 2-6 y columnas 8-10 (H-J), sin ampliar el rango.
+    """
+    for row in range(fila_inicio, fila_fin + 1):
+        for col in range(col_inicio, col_fin + 1):
+            fecha = normalizar_fecha(hoja.cell(row=row, column=col).value)
+            if fecha:
+                return fecha
+    return None
+
+
+def encontrar_archivos_hoy(lista_files, fecha_hoy):
     archivos_hoy = []
-    fecha_hoy = fecha_hoy
+    fecha_hoy_norm = normalizar_fecha(fecha_hoy) or fecha_hoy
 
     for file in lista_files:
-        file_path = Path(file)
-        #print(file_path)
-        libro = openpyxl.load_workbook(file)
-        lista_hojas = libro.sheetnames
-        hoja1 = lista_hojas[0]
-        pestana = libro[hoja1]
-        fecha = ""
-        for i in range(2,6):
-            for i_col in range(8,10):
-                celda = pestana.cell(row=i,column=i_col).value
-                if celda is not None:
-                    if "FECHA" in celda:
-                        fecha = celda
-                        fechas.append(fecha)
-                        #print(fecha)
-                        break
-        if fecha_hoy in fecha:
-            archivos_hoy.append(file_path)
+        libro = openpyxl.load_workbook(file, data_only=True)
+        hoja = libro[libro.sheetnames[0]]
+
+        fecha_encontrada = _buscar_fecha_en_cuadrante(hoja)
+
+        if fecha_encontrada == fecha_hoy_norm:
+            archivos_hoy.append(Path(file))
+
         libro.close()
+
     return archivos_hoy
+
 
 #lista_archivos = glob.glob("C:/Users/mensa/OneDrive/LayoutsNacional/2025/Ejercicio_concatenacion/*.xlsx")
 
+
+lista_archivos = ["C:\\Users\\Alfredo\\OneDrive - FGC\\Archivos de Stefano Mendoza - AutoFilling\\LayoutsNacional\\2026\\AJUSCO\\LayOut_Nacional_09-10-2026.xlsx"]
+# "C:\\Users\\Alfredo\\OneDrive - FGC\\Archivos de Stefano Mendoza - AutoFilling\\LayoutsNacional\\2026\\COYOACAN\\NACIONAL_15-05-26.xlsx"
+fecha_hoy = date.today().strftime('%d-%m-%Y')
+
+archivos_hoy = encontrar_archivos_hoy(lista_archivos, fecha_hoy)
+print(archivos_hoy)

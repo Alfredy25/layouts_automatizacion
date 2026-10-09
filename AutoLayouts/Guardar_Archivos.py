@@ -9,13 +9,10 @@ import remplazar_valores as rv
 import win32com.client as win32
 from pathlib import Path
 from datetime import date
-from openpyxl import load_workbook
 import gc
 import os
 import datetime
 import json
-from openpyxl.worksheet.table import Table
-from openpyxl.utils import range_boundaries
 import xlwings as xw
 import traceback
 
@@ -254,9 +251,6 @@ def extraer_datos(partes):
     colonia = partes[-3] if len(partes) >= 3 else ''
     calle = ', '.join(partes[:-3]) if len(partes) > 3 else ', '.join(partes)
     return pd.Series([calle, colonia, ciudad, estado])
-
-
-
 
 
 
@@ -524,8 +518,12 @@ def flujo_completo():
 
 
 if __name__ == "__main__":
-    flujo_completo()
-    input("\tpulsa dos veces enter para salir: ")
+    try:
+        flujo_completo()
+        input("\tpulsa dos veces enter para salir: ")
+    except Exception as e:
+        input(f'Ocurrio un Error: {e}')
+
 
 
 
