@@ -290,21 +290,158 @@ ahora te proporciono ejemplos:\
     def create_user(user_name: str, password: str, first_name: str, 
                     last_name: str, address: str):
         pass
+    
+    def createCircle(x: float, y: float, radius: float):
+        pass
+    
     # Correcto
     def create_user(user_form_data: UserFormData):
         pass
-    
 
-
+    def create_circle(center: Point, radius: float):
+        pass
 
     ```
 
-
 - No tienen efectos secundarios.
 - Devuelven excepciones en lugar de códigos de error
+    - las buenas funciones devuelven exepciones en lugar de códigos de error
+    - Si devuelves códigos de error, debes tratarlo al momento, con exepciones no.\
+ejemplo incorrecto:
+    ```python
+    def restore_last_database_backup() -> None:
+        if backup_current_data() == "OK":
+            backup = get_last_backup()
+            if backup.restore() == "OK":
+                logger.log("Backup restored")
+            else:
+                logger.log("Error restoring backup")
+        else:
+            logger.log(
+                "Could not backup current data. Restore backup canceled"
+            )
+        
 
+    ```
+    - Utilizar excepciones te permite tener el camino de ejecución correcto separado del camino de errores.\
+    ejemplo correcto:
 
+    ```python
+    def safely_restore_last_database_baskup() -> None:
+        try:
+            backup_current_data()
+            backup = get_last_backup()
+            backup.restore()
+            logger.info("Backup restored")
+        
+        except CreateBackupException as exc:
+            logger.error(
+                f"Could not backup current data. Restore backup canceled. Error: {exc}"
+            )
 
+        except RestoreBackupException as exc:
+            logger.error(
+                f"Error restoring backup. Error: {exc}"
+            )
+    
+    # Todavía mejor
+    def safely_restore_last_database_backup() -> None:
+    try:
+        restore_last_database_backup()
+
+    except CreateBackupError:
+        logger.error(
+            "Could not backup current data. Restore backup canceled."
+        )
+
+    except RestoreBackupError:
+        logger.error(
+            "Error restoring backup"
+        )
+    
+    def restore_last_database_backup() -> None:
+        backup_current_data()
+        backup = get_last_backup()
+        backup.restore()
+
+    ```
+
+### Comentarios
+El buen código no necesita comentarios
+ - Añadir comentarios solo cuando sea estrictamente necesario.
+ - Son muy complicados de mantener. El código cambia muy rápido, y los comentarios quedan desactualizados rápidamente.
+ - Si el código tiene muchos comentarios, puede ser por dos razones:
+    1. El código no se entiende => Refactorización.
+    2. Los comentarios son obvios => Eliminar comentarios (no aportan nada)
+Ejemplos de malos comentarios:
+    ```python
+    
+    # check if password is secure
+    if (password != None and password.length > 9 and password.contains(username)):
+        pass
+    
+    if (is_secure(password)):
+        pass
+    
+    ```
+    En el ejemplo la condición dentro del if hay que analizarla para entenderla y se elimina encapsulando en una función con is_secure()
+    Mas ejemplos:
+        ```python
+        
+        from datetime import date
+
+        # clase incorrecta
+        class Event:
+            def __init__(self) -> None:
+                self.date: str = "" # The date as string
+        
+        # clase incorrecta se desactualizo el comentario
+        class Event:
+            def __init__(self) -> None:
+                self.date: date = date.today() # The date as string
+
+        ```
+    Escribir comentarios lleva tiempo y es tiempo que podemos invertir en cosas más productivas como mejorar el código en otras partes, ademas si el código esta lleno de comentarios hay comentarios importantes que se pierden en la jungla de comentarios obvios. Último ejemplo:
+        ```python
+
+        def calculate_total_price(products: list[float]) -> float:
+            total = sum(products)
+
+            # total = 0
+            # for product in products:
+            #     total += product
+
+            return total
+
+        ```
+    Nunca dejes comentado código qeu ya no se está utilizando.. ¡ Para algo tenemos el software de control de versiones!
+
+    Buenos comentarios
+
+    ```python
+    """En el caso de regex o expresiones regulares si es buena práctica realizar un comentario por que si no el programador tendria que descifrar cada grupo"""
+    import re
+
+    # Matches dates in format 17-01-2021 18:03:45
+    is_valid = bool(
+        re.fullmatch(
+            r"(\d{2})-(\d{2})-(\d{4}) (\d{2}):(\d{2}):(\d{2})",
+            date,
+        )
+    )
+
+    # TODO: Expect this method to change when the client changes auth API
+    def login(user: User) -> None:
+        pass
+
+    # TODO: Replace mock service with real implementation.
+
+    # TODO: Remove this workaround after API v2 migration.
+
+    # FIXME: Raises an error when the user has no permissions.
+
+    # HACK: Temporary solution until Redis cache is implemented.
+    ```
 
 
 
