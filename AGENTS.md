@@ -228,7 +228,7 @@ ahora te proporciono ejemplos:\
     ```python
     # Incorrecto
     def read_numbers_from_file_and_calculate_total(file_url: str) -> int:
-        with open(file, mode='r') as file:
+        with open(file_url, mode='r') as file:
             numbers = file.readlines()
 
         total = 0
@@ -414,7 +414,7 @@ Ejemplos de malos comentarios:
             return total
 
         ```
-    Nunca dejes comentado código qeu ya no se está utilizando.. ¡ Para algo tenemos el software de control de versiones!
+    Nunca dejes comentado código que ya no se está utilizando.. ¡ Para algo tenemos el software de control de versiones!
 
     Buenos comentarios
 
@@ -442,6 +442,360 @@ Ejemplos de malos comentarios:
 
     # HACK: Temporary solution until Redis cache is implemented.
     ```
+### Formato del código
+
+- Formato vertical. Densidad, distancia y orden
+  - densidad vertical baja (uso de líneas en blanco para separar conceptos relacionados)
+  ```python
+  # Incorrecto
+  class Car:
+    def __init__(self, battery, engine):
+        self.battery = battery
+        self.engine = engine
+    def start(self):
+        self.battery.connect()
+        self.engine.start()
+    def stop(self):
+        self.engine.stop()
+        self.battery.disconnect()
+    def check_battery(self):
+        self.battery.check_battery_life()
+    def check_engine(self):
+        self.engine.check()
+  
+  # Correcto
+  # - Correcto baja densidad visual
+  class Car:
+    def __init__(self, battery, engine):
+        self.battery = battery
+        self.engine = engine
+
+    def start(self):
+        self.battery.connect()
+        self.engine.start()
+
+    def stop(self):
+        self.engine.stop()
+        self.battery.disconnect()
+
+    def check_battery(self):
+        self.battery.check_battery_life()
+
+    def check_engine(self):
+        self.engine.check()
+  ```
+  Observa cómo:
+    - Los atributos están agrupados en __init__.
+    - Cada método está separado por una línea en blanco.
+    - Es fácil distinguir dónde termina un concepto y comienza otro.
+  - Formato orden vertical
+  ```python
+  # Incorrecto: orden vertical desorganizado
+  class UserService:
+    def _send_welcome_email(self, data):
+        print("Enviando correo de bienvenida")
+
+    def _validate_data(self, data):
+        if not data["email"]:
+            raise ValueError("Email requerido")
+
+    def create_user(self, data):
+        self._validate_data(data)
+        self._save_user(data)
+        self._send_welcome_email(data)
+
+    def _save_user(self, data):
+        print("Guardando usuario en la base de datos")
+  
+  # Correcto: lectura de arriba hacia abajo
+  class UserService:
+    def create_user(self, data):
+        self._validate_data(data)
+        self._save_user(data)
+        self._send_welcome_email(data)
+
+    def _validate_data(self, data):
+        if not data["email"]:
+            raise ValueError("Email requerido")
+
+    def _save_user(self, data):
+        print("Guardando usuario en la base de datos")
+
+    def _send_welcome_email(self, data):
+        print("Enviando correo de bienvenida")
+  ```
+  Al leer el archivo:
+    - Primero entiendes el flujo general (create_user).
+    - Después encuentras cómo se valida.
+    - Luego cómo se guarda.\
+  Finalmente cómo se envía el correo.
+  La explicación va descendiendo en nivel de detalle.
+    - Formato vertical - Distancia
+      - La idea es que las líneas en blanco no se usan al azar, sino para separar bloques de código que representan diferentes etapas de un proceso.
+      ```python
+      # Correcto: bloques bien agrupados
+      def calculate_discounted_price(product_id: int) -> float:
+      product = get_product(product_id)
+      customer = get_current_customer()
+
+      final_price = product.price
+
+      if customer.is_premium:
+          final_price *= 0.9
+
+      return final_price
+      ```
+      Se divide en:
+      - Obtención de datos
+      - Procesamiento
+      - Resultado o retorno
+    Incorrecto sin separacion de conceptos
+      ```python
+      def calculate_discounted_price(product_id: int) -> float:
+        product = get_product(product_id)
+        customer = get_current_customer()
+        final_price = product.price
+        if customer.is_premium:
+            final_price *= 0.9
+        return final_price
+      ```
+- Formato horizontal. Densidad e identación
+    - Densidad -> se refiere a cuánto espacio existe entre los elementos de una misma línea. Cuando todo está pegado, el código se vuelve más difícil de leer visualmente. Los espacios ayudan a distinguir parámetros, operadores y expresiones.
+    ```python
+    # Incorrecto: alta densidad horizontal
+    def calculate_total(price,tax,discount):
+        if price is None or tax is None or discount is None:
+            return None
+
+        return price+tax-discount
+
+    # Correcto: baja densidad horizontal
+    def calculate_total(price, tax, discount):
+        if price is None or tax is None or discount is None:
+            return None
+
+        return price + tax - discount
+    ```
+    Los espacios permiten identificar rápidamente:
+        - Los parámetros.
+        - Los operadores.
+        - Las partes de la expresión.
+    - Identacion Horizontal -> a idea es evitar líneas demasiado largas y mantener una indentación consistente.
+    ```python
+    # Incorrecto: línea demasiado larga
+    def create_user(name, email, phone, address, city, state, postal_code, country, is_active):
+        return User(name=name, email=email, phone=phone, address=address, city=city, state=state, postal_code=postal_code, country=country, is_active=is_active)
+
+    # Correcto: división vertical de la línea
+    def create_user(
+    name,
+    email,
+    phone,
+    address,
+    city,
+    state,
+    postal_code,
+    country,
+    is_active,
+):
+    return User(
+        name=name,
+        email=email,
+        phone=phone,
+        address=address,
+        city=city,
+        state=state,
+        postal_code=postal_code,
+        country=country,
+        is_active=is_active,
+    )
+    ```
+
+    Las reglas son las siguientes:
+        - 4 espacios por nivel de indentación.   
+        - Evitar líneas demasiado largas (79-88 caracteres).
+        - Dividir llamadas y definiciones largas en varias líneas.
+        - Priorizar la legibilidad sobre ahorrar líneas
+- Seguir styleguide de Google -> [syleguide de python](https://google.github.io/styleguide/pyguide.html)
+
+### Gestión de errores
+- El código debe ser limpio pero también robusto
+- La gestión de errores puede ensuciar mucho el código, por lo que hay que prestarle especial atención.
+    - Excepciones en lugar de códigos de error -> Lo que Robert C. Martin intenta enseñar en ese ejemplo no es que nunca debas usar try/except dentro de una función, sino que la lógica de negocio y el manejo de errores deberían estar separados.
+    ```python
+    def shutdown_device():
+        try:
+            handle = get_handle("DEV1")
+
+            record = retrieve_device_record(handle)
+
+            pause_device(handle)
+            clear_device_work_queue(handle)
+            close_device(handle)
+
+        except DeviceShutdownError as error:
+            logger.error(error)
+    
+    # Correcto
+    def shutdown_device():
+        try:
+            try_shutdown_device()
+        except DeviceShutdownError as error:
+            logger.error(error)
+
+    def try_shutdown_device():
+        handle = get_handle("DEV1")
+
+        record = retrieve_device_record(handle)
+
+        pause_device(handle)
+        clear_device_work_queue(handle)
+        close_device(handle)
+    ```
+- Devolver excepciones en lugar de códigos de error
+    - En Python normalmente usamos raise
+    - Python ya favorece este estilo naturalmente. Ejemplo:
+    
+    ```python
+    def get_user(user_id: int):
+        user = db.find_user(user_id)
+
+        if user is None:
+            raise UserNotFoundError(user_id)
+
+        return user
+
+    ```
+    - La función:
+        - Hace su trabajo.
+        - Detecta que no puede continuar.
+        - Lanza una excepción
+    - Después alguien más decide:
+    ```python
+    try:
+        user = get_user(10)
+    except UserNotFoundError:
+        print("Usuario no encontrado")
+    ```
+
+- Usar excepciones unchecked
+    - Se pueden tratar co try catch, pero no es estrictamente necesario. ejemplo
+    ```python
+    # errors.py
+    class UserNotFoundError(Exception):
+        pass
+
+    # repository.py
+    def get_by_id(user_id: int):
+        user = db.query(UserORM).get(user_id)
+
+        if user is None:
+            raise UserNotFoundError(user_id)
+
+        return user
+    
+    # service.py
+    def get_user(user_id: int):
+        return repository.get_by_id(user_id)
+    
+    # endpoint.py
+    @router.get("/{user_id}")
+    def get_user(user_id: int):
+    try:
+        return service.get_user(user_id)
+
+    except UserNotFoundError:
+        raise HTTPException(
+            status_code=404,
+            detail="Usuario no encontrado"
+        )
+    
+    # O en fastaApi tiene el Exception Handlers
+    @app.exception_handler(UserNotFoundError)
+    async def user_not_found_handler(request, exc):
+        return JSONResponse(
+            status_code=404,
+            content={"detail": "Usuario no encontrado"},
+        )
+    ```
+- No devolver ni pasar null
+    - No obligues a todos los consumidores a estar verificando constantemente if x is not None. Si puedes devolver un objeto vacío válido, hazlo. Y reserva las excepciones para situaciones verdaderamente excepcionales.
+    
+    ```python
+    # Incorrecto 
+    def get_active_users() -> list[User] | None:
+        users = repository.find_active_users()
+
+        if not users:
+            return None
+
+        return users
+
+
+    users = get_active_users()
+
+    if users is not None:
+        for user in users:
+            process_user(user)
+    
+    # Correcto
+    # Regla: Si una colección está vacía, devuelve una colección vacía (`[]`), no `None`.
+    def get_active_users() -> list[User]:
+        users = repository.find_active_users()
+
+        return users or []
+
+
+    for user in get_active_users():
+        process_user(user)
+    
+    # Caso "Se esperaba que existiera algo"
+    # Incorrecto
+    def get_user(user_id: int) -> User | None:
+        user = repository.get_by_id(user_id)
+
+        if user is None:
+            return None
+
+        return user
+
+
+    user = get_user(1)
+
+    if user is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Usuario no encontrado"
+        )
+    
+    # Correcto
+    # Regla: Si el objeto debería existir y no existe, lanza una excepción específica en lugar de devolver `None`.
+    class UserNotFoundError(Exception):
+        pass   
+
+
+    def get_user(user_id: int) -> User:
+        user = repository.get_by_id(user_id)
+
+        if user is None:
+            raise UserNotFoundError(
+                f"Usuario {user_id} no encontrado"
+            )
+
+        return user
+    
+    @app.exception_handler(UserNotFoundError)
+    async def user_not_found_handler(request, exc):
+        return JSONResponse(
+            status_code=404,
+            content={"detail": str(exc)}
+        )
+
+    ```
+
+    
+
+
 
 
 
