@@ -15,3 +15,5 @@ dist/
 # Otros
 *.log
 
+.env
+.vscode/
