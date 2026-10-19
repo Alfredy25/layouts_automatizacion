@@ -588,27 +588,27 @@ Ejemplos de malos comentarios:
 
     # Correcto: división vertical de la línea
     def create_user(
-    name,
-    email,
-    phone,
-    address,
-    city,
-    state,
-    postal_code,
-    country,
-    is_active,
-):
-    return User(
-        name=name,
-        email=email,
-        phone=phone,
-        address=address,
-        city=city,
-        state=state,
-        postal_code=postal_code,
-        country=country,
-        is_active=is_active,
-    )
+        name,
+        email,
+        phone,
+        address,
+        city,
+        state,
+        postal_code,
+        country,
+        is_active,
+    ):
+        return User(
+            name=name,
+            email=email,
+            phone=phone,
+            address=address,
+            city=city,
+            state=state,
+            postal_code=postal_code,
+            country=country,
+            is_active=is_active,
+        )
     ```
 
     Las reglas son las siguientes:
