@@ -21,6 +21,7 @@ class Settings:
     _ONEDRIVE_FOLDER = "OneDrive - FGC"
     _AUTOFILLING_FOLDER = "Archivos de Stefano Mendoza - AutoFilling"
     _CONCENTRADO_FOLDER = "Archivos de Stefano Mendoza - Concentrado"
+    _CONCENTRADO_TEST_FOLDER = "Documentos\\AHH_SIS_DOCUMENT´S\\PAD\\Carpeta prueba Macros"
 
     def __init__(self) -> None:
         self.campaign_year = int(
@@ -102,7 +103,7 @@ class Settings:
         default = (
             Path.home()
             / self._ONEDRIVE_FOLDER
-            / self._CONCENTRADO_FOLDER
+            / self._CONCENTRADO_TEST_FOLDER    # self._CONCENTRADO_FOLDER
         )
         return self._path_from_env("AUTOLAYOUTS_CONCENTRADO_ROOT", default)
 

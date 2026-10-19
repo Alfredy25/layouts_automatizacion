@@ -3,8 +3,8 @@ from pathlib import Path
 
 import win32com.client as win32
 
-from v2.config.settings import Settings
-from v2.exceptions.automation_errors import (
+from AutoLayouts.v2.config.settings import Settings
+from AutoLayouts.v2.exceptions.automation_errors import (
     OutlookAccountNotFoundError,
     OutlookInboxNotFoundError,
 )
@@ -18,7 +18,7 @@ class EmailService:
 
     def download_today_layout_attachments(self) -> list[Path]:
         return self.download_layout_attachments(
-            self._settings.today_email_subject_date()
+            self._settings.today_email_subject_date
         )
 
     def download_layout_attachments(self, email_subject_date: str) -> list[Path]:

@@ -1,18 +1,19 @@
 """
 Entry point for AutoLayouts v2.
 
-Step 1 (implemented): download layout attachments from Outlook.
-Step 2 (pending): read layouts and export to concentrado anual.
-Directorio nacional update is intentionally out of v2 scope.
+Step 1: download layout attachments from Outlook.
+Step 2: read today's layouts and export rows to concentrado anual.
+Directorio nacional update is intentionally out of v2 scope (lives in a DB).
 """
 
 import traceback
-from v2.exceptions.automation_errors import AutomationError
-from v2.workflows.download_layouts_workflow import run_download_layouts_step
+
+from AutoLayouts.v2.exceptions.automation_errors import AutomationError
+from AutoLayouts.v2.workflows.daily_layout_workflow import run_daily_layout_workflow
 
 
 def main() -> None:
-    run_download_layouts_step()
+    run_daily_layout_workflow()
 
 
 if __name__ == "__main__":
@@ -20,7 +21,7 @@ if __name__ == "__main__":
         main()
         input("\nPress Enter to exit: ")
     except AutomationError as error:
-        print(f"Configuration or Outlook error: {error}")
+        print(f"Automation error: {error}")
         input("\nPress Enter to exit: ")
     except Exception:
         print("Unexpected error:")
